@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frokostfolket · Odense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<!-- Firebase for real-time shared storage -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --card:#ffffff;
+    --card2:#f3f0e9;
+    --line:#e8e3d8;
+    --txt:#1b1e25;
+    --muted:#857f72;
+    --orange:#f15a22;
+    --orange-d:#cf4612;
+    --teal:#0fae9e;
+    --teal-d:#0a8478;
+    --gold:#d99100;
+    --shadow:0 6px 22px rgba(28,24,18,.07);
+    --shadow-s:0 2px 8px rgba(28,24,18,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(110% 70% at 0% 0%, rgba(241,90,34,.07), transparent 55%),
+      radial-gradient(110% 80% at 100% 0%, rgba(15,174,158,.08), transparent 55%),
+      var(--bg);
+  }
+  .app{max-width:540px;margin:0 auto;padding:0 0 100px;}
+  input,button,textarea{font-family:'Outfit',sans-serif;}
+
+  header{position:relative;overflow:hidden;padding:28px 20px 22px;border-bottom:1px solid var(--line);}
+  .kicker{font-weight:800;letter-spacing:.22em;font-size:11px;color:var(--teal-d);text-transform:uppercase;}
+  h1{margin:7px 0 0;font-family:'Anton',sans-serif;font-weight:400;font-size:48px;line-height:.9;letter-spacing:.5px;text-transform:uppercase;color:var(--txt);}
+  h1 .o{color:var(--orange);}
+  .dates{color:var(--muted);font-weight:600;font-size:14px;margin-top:8px;}
+  .countdown{margin-top:14px;display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-s);color:var(--orange-d);padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;}
+  .countdown .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(241,90,34,.5)}70%{box-shadow:0 0 0 9px rgba(241,90,34,0)}100%{box-shadow:0 0 0 0 rgba(241,90,34,0)}}
+
+  .view{display:none;animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .daytab{display:flex;gap:8px;padding:18px 16px 4px;}
+  .daytab button{flex:1;background:#fff;border:1px solid var(--line);color:var(--muted);padding:11px;border-radius:13px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s;box-shadow:var(--shadow-s);}
+  .daytab button.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .day{display:none;padding:8px 16px;}
+  .day.on{display:block;}
+  .ev{display:flex;gap:14px;}
+  .rail{display:flex;flex-direction:column;align-items:center;width:52px;flex:none;}
+  .time{font-family:'Anton';font-size:18px;color:var(--teal-d);letter-spacing:.5px;}
+  .stem{width:2px;flex:1;background:var(--line);margin-top:4px;min-height:14px;}
+  .ev:last-child .stem{background:transparent;}
+  .card{flex:1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:14px;position:relative;box-shadow:var(--shadow);}
+  .card .em{position:absolute;top:14px;right:15px;font-size:20px;}
+  .card h3{margin:0 0 3px;font-size:17px;font-weight:800;}
+  .place{color:var(--orange-d);font-weight:700;font-size:13.5px;}
+  .addr{color:var(--muted);font-size:13px;margin-top:2px;}
+  .note{color:#5e574a;font-size:13px;margin-top:9px;line-height:1.45;border-left:3px solid var(--teal);padding-left:10px;}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border-radius:11px;padding:8px 12px;font-weight:700;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--txt);cursor:pointer;}
+  .btn.map{background:rgba(15,174,158,.1);border-color:rgba(15,174,158,.35);color:var(--teal-d);}
+  .btn.web{background:rgba(241,90,34,.1);border-color:rgba(241,90,34,.35);color:var(--orange-d);}
+
+  .sugcard h3{margin-bottom:2px;}
+  .sublabel{color:var(--muted);font-size:13px;margin-bottom:11px;}
+  .suglist{display:flex;flex-direction:column;gap:8px;}
+  .sugrow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:8px 9px;}
+  .votebtn{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-weight:800;font-size:13px;cursor:pointer;color:var(--muted);min-width:50px;justify-content:center;}
+  .votebtn.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .sugtxt{flex:1;min-width:0;}
+  .sugtxt .st{font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;}
+  .sugtxt .sby{color:var(--muted);font-size:12px;margin-top:1px;}
+  .delx{border:none;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 6px;}
+  .suginput{display:flex;gap:8px;margin-top:11px;}
+  .suginput input{flex:1;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:14px;outline:none;}
+  .suginput input:focus{border-color:var(--orange);}
+  .suginput .add{background:var(--teal);border:none;color:#fff;font-weight:800;font-size:18px;border-radius:11px;width:46px;cursor:pointer;flex:none;}
+  .hint{color:var(--muted);font-size:13px;padding:6px 2px;line-height:1.4;}
+
+  .pad{padding:16px;}
+  .ibox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .ibox h3{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .ibox p{margin:6px 0;color:var(--muted);font-size:14px;line-height:1.5;}
+  .ibox b{color:var(--txt);}
+  .ibox a{color:var(--teal-d);}
+
+  #mapwrap{padding:14px 16px 0;}
+  #map{height:60vh;min-height:330px;border-radius:18px;border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow);background:#eee;}
+  .share{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 16px 0;box-shadow:var(--shadow);}
+  .share .lbl{font-weight:800;font-size:15px;}
+  .share .sub{color:var(--muted);font-size:12.5px;margin-top:2px;}
+  .toggle{width:58px;height:32px;border-radius:999px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none;cursor:pointer;transition:.2s;}
+  .toggle:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#c8c2b5;transition:.2s;}
+  .toggle.on{background:rgba(15,174,158,.25);border-color:var(--teal);}
+  .toggle.on:after{left:29px;background:var(--teal);}
+  .crewlist{padding:6px 16px 0;}
+  .crewlist h4{font-family:'Anton';font-weight:400;font-size:15px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:16px 4px 9px;}
+  .person{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:9px;cursor:pointer;box-shadow:var(--shadow-s);}
+  .ava{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;}
+  .person .nm{font-weight:700;font-size:15px;}
+  .person .seen{color:var(--muted);font-size:12px;margin-top:1px;}
+  .person.stale{opacity:.55;}
+  .empty{color:var(--muted);font-size:13.5px;text-align:center;padding:18px 10px;line-height:1.5;}
+
+  .kassehead{display:flex;gap:12px;}
+  .kbox{flex:1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);}
+  .kbig{font-family:'Anton';font-weight:400;font-size:30px;letter-spacing:.5px;line-height:1;}
+  .kbox.tot .kbig{color:var(--orange);}
+  .kbox.per .kbig{color:var(--teal-d);}
+  .ksub{color:var(--muted);font-size:12.5px;margin-top:6px;}
+  .headctl{display:inline-flex;align-items:center;gap:8px;margin-top:8px;}
+  .headctl button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-weight:800;cursor:pointer;}
+  .headctl span{font-weight:800;min-width:18px;text-align:center;}
+  .payers{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
+  .payer{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;box-shadow:var(--shadow-s);}
+  .payer .pn{font-weight:700;font-size:14.5px;}
+  .payer .pp{color:var(--muted);font-size:12px;}
+  .bal{font-weight:800;font-size:14px;}
+  .bal.pos{color:var(--teal-d);}
+  .bal.neg{color:var(--orange-d);}
+  .addexp{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:16px;box-shadow:var(--shadow);}
+  .addexp .lab{font-weight:800;font-size:14px;margin-bottom:10px;}
+  .addexp input[type=text],.addexp input[type=number]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:12px;font-size:14px;outline:none;}
+  .addexp input:focus{border-color:var(--orange);}
+  .addexp .row{display:flex;gap:8px;margin-top:8px;}
+  .addexp .row input{flex:1;}
+  .photobtn{display:flex;align-items:center;justify-content:center;width:48px;border:1px solid var(--line);border-radius:11px;background:var(--card2);font-size:20px;cursor:pointer;flex:none;}
+  .addexp .go{background:var(--orange);color:#fff;border:none;border-radius:11px;padding:0 18px;font-weight:800;cursor:pointer;flex:none;}
+  .imgprev{margin-top:10px;}
+  .imgprev img{max-height:90px;border-radius:10px;border:1px solid var(--line);}
+  .explist{margin-top:16px;display:flex;flex-direction:column;gap:9px;}
+  .expitem{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;box-shadow:var(--shadow-s);}
+  .thumb{width:42px;height:42px;border-radius:9px;object-fit:cover;flex:none;border:1px solid var(--line);cursor:pointer;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .expitem .ed{flex:1;min-width:0;}
+  .expitem .et{font-weight:700;font-size:14.5px;}
+  .expitem .eb{color:var(--muted);font-size:12px;}
+  .expitem .ea{font-weight:800;font-size:15px;white-space:nowrap;}
+
+  .bigphoto{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--orange);color:#fff;border:none;border-radius:16px;padding:16px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:var(--shadow);}
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
+  .gphoto{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:var(--card2);}
+  .gphoto img{width:100%;height:100%;object-fit:cover;display:block;}
+  .gphoto .gby{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:10px;font-weight:700;padding:10px 6px 4px;}
+
+  .lightbox{position:fixed;inset:0;z-index:3000;background:rgba(20,18,14,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;}
+  .lightbox.on{display:flex;}
+  .lightbox img{max-width:100%;max-height:74vh;border-radius:14px;}
+  .lbmeta{color:#fff;margin-top:14px;text-align:center;font-weight:600;}
+  .lbmeta .c{font-size:16px;}
+  .lbmeta .m{font-size:13px;opacity:.7;margin-top:3px;}
+  .lbbtns{display:flex;gap:10px;margin-top:16px;}
+  .lbbtns button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:11px;padding:10px 18px;font-weight:700;cursor:pointer;}
+  .lbbtns button.del{background:rgba(241,90,34,.85);border-color:transparent;}
+
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;max-width:540px;margin:0 auto;background:rgba(246,244,239,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom));}
+  nav button{flex:1;background:none;border:none;color:var(--muted);font-weight:700;font-size:10.5px;padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;letter-spacing:.2px;}
+  nav button .ic{font-size:20px;line-height:1;}
+  nav button.on{color:var(--orange);}
+
+  .gate{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;}
+  .gate .box{max-width:380px;width:100%;text-align:center;}
+  .gate h2{font-family:'Anton';font-weight:400;font-size:34px;text-transform:uppercase;margin:6px 0 4px;line-height:1;}
+  .gate p{color:var(--muted);font-size:14px;margin:8px 0 20px;}
+  .gate input{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--txt);font-size:17px;font-weight:600;padding:15px 16px;text-align:center;outline:none;box-shadow:var(--shadow-s);}
+  .gate input:focus{border-color:var(--orange);}
+  .gate .go{width:100%;margin-top:12px;background:var(--orange);color:#fff;border:none;border-radius:14px;font-weight:800;font-size:16px;padding:15px;cursor:pointer;}
+  .gate .go:disabled{opacity:.4;}
+
+  .leaflet-popup-content-wrapper{background:#fff;color:var(--txt);border-radius:12px;box-shadow:var(--shadow);}
+  .leaflet-popup-content{font-weight:600;margin:10px 13px;}
+  .mk{display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);}
+  .vmk{font-size:17px;background:#fff;border:2px solid var(--txt);}
+
+  .setup-note{background:rgba(15,174,158,.1);border:1px solid rgba(15,174,158,.4);border-radius:14px;padding:14px 16px;margin:14px 16px;font-size:13px;color:var(--teal-d);line-height:1.5;}
+  .setup-note b{color:var(--teal-d);}
+  .setup-note a{color:var(--teal-d);}
+</style>
+
+<!-- ONBOARDING -->
+<div class="gate" id="gate">
+  <div class="box">
+    <div class="kicker" style="color:var(--teal-d)">Frokostfolket · Odense</div>
+    <h2>Hvem er du?</h2>
+    <p>Skriv dit navn, så de andre kan se hvor du er på kortet.</p>
+    <input id="nameInput" placeholder="Dit navn" autocomplete="off" maxlength="20">
+    <button class="go" id="goBtn" disabled>Kom i gang →</button>
+  </div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="kicker">Frokostfolket tager til</div>
+    <h1><span class="o">Odense</span></h1>
+    <div class="dates">13.–14. juni · 8 mand · overnatning</div>
+    <div class="countdown"><span class="dot"></span><span id="cd">…</span></div>
+  </header>
+
+  <section class="view active" id="v-program">
+    <div class="daytab">
+      <button class="on" data-day="d1">Lørdag 13.</button>
+      <button data-day="d2">Søndag 14.</button>
+    </div>
+    <div class="day on" id="d1"></div>
+    <div class="day" id="d2"></div>
+  </section>
+
+  <section class="view" id="v-map">
+    <div class="share">
+      <div><div class="lbl">Del min lokation</div><div class="sub" id="shareSub">Tænd, så de andre kan se dig live</div></div>
+      <div class="toggle" id="shareToggle"></div>
+    </div>
+    <div id="mapwrap"><div id="map"></div></div>
+    <div class="crewlist"><h4>Hvem er live</h4><div id="crew"></div></div>
+  </section>
+
+  <section class="view" id="v-kasse">
+    <div class="pad">
+      <div class="kassehead">
+        <div class="kbox tot"><div class="kbig" id="kTotal">0</div><div class="ksub">kr i kassen</div></div>
+        <div class="kbox per"><div class="kbig" id="kPer">0</div><div class="ksub">kr pr. mand</div>
+          <div class="headctl"><button id="headMinus">−</button><span id="headN">8</span><button id="headPlus">+</button><span style="color:var(--muted);font-size:12px">mand</span></div>
+        </div>
+      </div>
+      <div class="payers" id="payers"></div>
+      <div class="addexp">
+        <div class="lab">Tilføj udgift</div>
+        <input type="text" id="expDesc" placeholder="Hvad? (fx øl på UBN)" maxlength="40">
+        <div class="row">
+          <input type="number" id="expAmt" inputmode="decimal" placeholder="Beløb (kr)">
+          <label class="photobtn">📷<input type="file" id="expImg" accept="image/*" hidden></label>
+          <button class="go" id="expAdd">Tilføj</button>
+        </div>
+        <div class="imgprev" id="expImgPrev"></div>
+      </div>
+      <div class="explist" id="expList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-foto">
+    <div class="pad">
+      <label class="bigphoto">📸 Tilføj billede<input type="file" id="photoInput" accept="image/*" hidden></label>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-info">
+    <div class="pad">
+      <div class="ibox">
+        <h3>🛏️ Hotel</h3>
+        <p><b>CABINN Odense</b><br>Østre Stationsvej 7–9, 5000 Odense</p>
+        <p>Indtjekning kl. 17. Tæt på banegården og centrum.</p>
+        <div class="btns"><a class="btn map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=55.4012215%2C10.3889721">📍 Åbn i Maps</a><a class="btn" href="tel:+4563145700">📞 Ring til hotellet</a></div>
+      </div>
+      <div class="ibox">
+        <h3>🚲 Vandcykler — øl undervejs?</h3>
+        <p>Turen går på Odense Å fra Filosofgangen. <b>Tag øl med ombord</b> 🍺 og læg til hvor I vil.</p>
+        <p><b>Munke Mose</b> ligger lige ved afgangsstedet — perfekt grøn pause-plet. Sydpå kommer I mod <b>Fruens Bøge</b>. Smid jeres egne idéer i gruppen!</p>
+      </div>
+      <div class="ibox">
+        <h3>📲 Sådan virker app'en</h3>
+        <p><b>Kort:</b> tænd <b>Del min lokation</b>, så ser de andre dig live — guld værd sent på aftenen.</p>
+        <p><b>Program:</b> skriv forslag til bar og diskotek nederst og stem på favoritten.</p>
+        <p><b>Kasse:</b> tilføj udgifter (med kvittering!) så I nemt kan dele regningen bagefter.</p>
+      </div>
+      <div class="ibox">
+        <h3>🙋 Det er dig</h3>
+        <p>Logget ind som <b id="whoami">—</b>. <a id="changeName" href="#">Skift navn</a></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button class="on" data-view="program"><span class="ic">🗓️</span>Program</button>
+  <button data-view="map"><span class="ic">📍</span>Kort</button>
+  <button data-view="kasse"><span class="ic">💰</span>Kasse</button>
+  <button data-view="foto"><span class="ic">📸</span>Foto</button>
+  <button data-view="info"><span class="ic">ℹ️</span>Info</button>
+</nav>
+
+<div class="lightbox" id="lightbox"><img id="lbImg"><div class="lbmeta" id="lbMeta"></div><div class="lbbtns"><button id="lbClose">Luk</button><button class="del" id="lbDel" style="display:none">Slet</button></div></div>
+
+<script>
+/* ===== FIREBASE CONFIG =====
+   Erstat med dine egne værdier fra Firebase Console
+   (se README nedenfor)
+   ========================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCS-KvAF7ICxWazM5QC0zjzW6TfB_msdPQ",
+  authDomain: "frokostfolket-7e41e.firebaseapp.com",
+  databaseURL: "https://frokostfolket-7e41e-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "frokostfolket-7e41e",
+  storageBucket: "frokostfolket-7e41e.firebasestorage.app",
+  messagingSenderId: "645138299392",
+  appId: "1:645138299392:web:eb4a548c8dcce327ee76e5"
+};
+
+/* ---------- data ---------- */
+const VENUES = {
+  hedensted:{name:"Mødested: Nego & Krog",addr:"Rørkjærvej 12, 8722 Hedensted",lat:55.7711,lng:9.6995,em:"🚗"},
+  eydes:{name:"Eydes",addr:"Kongensgade 31a, 5000 Odense",lat:55.3965015,lng:10.3817962,em:"🍳",web:"https://eydes.dk/"},
+  boulders:{name:"Boulders Odense",addr:"Wichmandsgade 11, 5000 Odense",lat:55.4023156,lng:10.3727816,em:"🧗",web:"https://boulders.dk/odense/"},
+  vandcykel:{name:"Odense River Sailing",addr:"Filosofgangen 30, 5000 Odense",lat:55.3922132,lng:10.3806925,em:"🚲"},
+  cabinn:{name:"CABINN Odense",addr:"Østre Stationsvej 7–9, 5000 Odense",lat:55.4012215,lng:10.3889721,em:"🛏️"},
+  ubn:{name:"UBN",addr:"Asylgade 3, 5000 Odense",lat:55.3966667,lng:10.3872222,em:"🍽️"},
+};
+const PROG = {
+  d1:[
+    {t:"09:00",h:"Afgang fra Hedensted",v:"hedensted",note:"Vi mødes hos Nego & Krog."},
+    {t:"10:00",h:"Morgenmad",v:"eydes"},
+    {t:"12:00",h:"Klatring",v:"boulders",note:"Ca. kl. 12."},
+    {t:"15:00",h:"Vandcykel på Odense Å",v:"vandcykel",note:"Kom med idéer til hvor vi lægger til og får en øl 🍺"},
+    {t:"17:00",h:"Indtjekning på hotel",v:"cabinn",note:"Ca. kl. 17."},
+    {t:"19:00",h:"Dinner & Drinks",v:"ubn"},
+    {t:"22:00",h:"Vi finder en bar",sug:"bar",em:"🍻"},
+    {t:"00:00",h:"Vi finder et diskotek",sug:"disco",em:"🕺"},
+  ],
+  d2:[{t:"10:00",h:"Morgenmad",em:"☕"},{t:"11:00",h:"Hjemtur",em:"🏠"}],
+};
+const COLORS=["#f15a22","#0fae9e","#d99100","#7c5cff","#e0457a","#3aa655","#2e8bd6","#e8702a","#9b6bd6","#d65b6b"];
+
+/* ---------- firebase / storage ---------- */
+let db = null;
+function initFirebase() {
+  try {
+    if (!firebase || FIREBASE_CONFIG.apiKey === "DIN_API_KEY") return false;
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    return true;
+  } catch(e) { return false; }
+}
+const fbReady = initFirebase();
+
+const rid=()=>Math.random().toString(36).slice(2,9);
+const kr=n=>Math.round(n).toLocaleString('da-DK');
+
+// Local storage fallback
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+
+// Firebase helpers
+async function dbGet(path){
+  if(!db)return null;
+  const snap=await db.ref(path).get();
+  return snap.exists()?snap.val():null;
+}
+async function dbSet(path,val){if(!db)return;await db.ref(path).set(val);}
+async function dbDel(path){if(!db)return;await db.ref(path).remove();}
+async function dbList(path){
+  if(!db)return {};
+  const snap=await db.ref(path).get();
+  return snap.exists()?snap.val():{};
+}
+function dbListen(path,cb){if(db)db.ref(path).on('value',snap=>cb(snap.exists()?snap.val():null));}
+
+/* ---------- identity ---------- */
+let MYID=null,MYNAME=null;
+function colorFor(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length];}
+function initials(n){return (n||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();}
+
+async function boot(){
+  MYID=lsGet("myid");MYNAME=lsGet("myname");
+  if(!MYID){MYID="u"+rid();lsSet("myid",MYID);}
+  if(MYNAME){closeGate();startApp();}else openGate();
+}
+
+const gate=document.getElementById("gate");
+function openGate(){gate.style.display="flex";}
+function closeGate(){gate.style.display="none";}
+const nameInput=document.getElementById("nameInput"),goBtn=document.getElementById("goBtn");
+nameInput.addEventListener("input",()=>goBtn.disabled=nameInput.value.trim().length<1);
+nameInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!goBtn.disabled)goBtn.click();});
+goBtn.addEventListener("click",()=>{
+  MYNAME=nameInput.value.trim();
+  lsSet("myname",MYNAME);
+  closeGate();startApp();
+});
+document.getElementById("changeName").addEventListener("click",e=>{e.preventDefault();nameInput.value=MYNAME||"";goBtn.disabled=false;openGate();});
+
+/* ---------- program ---------- */
+const esc=s=>(s||"").replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+function gmaps(lat,lng){return "https://www.google.com/maps/search/?api=1&query="+lat+"%2C"+lng;}
+function renderDay(id){
+  const el=document.getElementById(id);el.innerHTML="";
+  PROG[id].forEach(ev=>{
+    const v=ev.v?VENUES[ev.v]:null;
+    const em=ev.em||(v&&v.em)||"📌";
+    if(ev.sug){
+      el.insertAdjacentHTML("beforeend",`
+        <div class="ev"><div class="rail"><div class="time">${ev.t}</div><div class="stem"></div></div>
+          <div class="card sugcard"><div class="em">${em}</div>
+            <h3>${ev.h}</h3><div class="sublabel">Skriv jeres forslag — stem på favoritten 👍</div>
+            <div class="suglist" id="suglist-${ev.sug}"><div class="hint">Henter…</div></div>
+            <div class="suginput"><input id="suginput-${ev.sug}" placeholder="Foreslå ${ev.sug==='bar'?'en bar':'et diskotek'}…" maxlength="60"><button class="add" data-action="addsug" data-cat="${ev.sug}">+</button></div>
+          </div></div>`);
+      return;
+    }
+    let btns="";
+    if(v){btns+=`<a class="btn map" target="_blank" href="${gmaps(v.lat,v.lng)}">📍 Åbn i Maps</a>`;}
+    if(v&&v.web){btns+=`<a class="btn web" target="_blank" href="${v.web}">🔗 Hjemmeside</a>`;}
+    el.insertAdjacentHTML("beforeend",`
+      <div class="ev"><div class="rail"><div class="time">${ev.t}</div><div class="stem"></div></div>
+        <div class="card"><div class="em">${em}</div><h3>${ev.h}</h3>
+          ${v?`<div class="place">${v.name}</div><div class="addr">${v.addr}</div>`:""}
+          ${ev.note?`<div class="note">${ev.note}</div>`:""}
+          ${btns?`<div class="btns">${btns}</div>`:""}
+        </div></div>`);
+  });
+}
+renderDay("d1");renderDay("d2");
+document.querySelectorAll(".daytab button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".daytab button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".day").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");document.getElementById(b.dataset.day).classList.add("on");
+}));
+
+/* ---------- suggestions ---------- */
+async function loadSug(cat){
+  const box=document.getElementById("suglist-"+cat);if(!box)return;
+  let sugs={},votes={};
+  if(fbReady){
+    sugs=await dbList("sug/"+cat)||{};
+    votes=await dbList("votes/"+cat)||{};
+  }
+  const tally={},mine={};
+  Object.keys(votes).forEach(sid=>{
+    Object.keys(votes[sid]||{}).forEach(uid=>{
+      tally[sid]=(tally[sid]||0)+1;
+      if(uid===MYID)mine[sid]=true;
+    });
+  });
+  const items=Object.keys(sugs).map(id=>({...sugs[id],id}));
+  if(!items.length){box.innerHTML='<div class="hint">Ingen forslag endnu — vær den første 👇</div>';return;}
+  items.sort((a,b)=>(tally[b.id]||0)-(tally[a.id]||0)||a.ts-b.ts);
+  box.innerHTML=items.map(it=>`
+    <div class="sugrow">
+      <button class="votebtn ${mine[it.id]?'on':''}" data-action="vote" data-cat="${cat}" data-sid="${it.id}">👍 <span>${tally[it.id]||0}</span></button>
+      <div class="sugtxt"><div class="st">${esc(it.text)}</div><div class="sby">${esc(it.byname)}</div></div>
+      ${it.by===MYID?`<button class="delx" data-action="delsug" data-cat="${cat}" data-sid="${it.id}">✕</button>`:""}
+    </div>`).join("");
+}
+
+async function addSug(cat){
+  const inp=document.getElementById("suginput-"+cat);const text=inp.value.trim();if(!text)return;
+  inp.value="";
+  if(!fbReady){loadSug(cat);return;}
+  const id=rid();
+  await dbSet("sug/"+cat+"/"+id,{text,by:MYID,byname:MYNAME,ts:Date.now()});
+  await dbSet("votes/"+cat+"/"+id+"/"+MYID,1);
+  loadSug(cat);
+}
+async function toggleVote(cat,sid){
+  if(!fbReady)return;
+  const cur=await dbGet("votes/"+cat+"/"+sid+"/"+MYID);
+  if(cur)await dbDel("votes/"+cat+"/"+sid+"/"+MYID);
+  else await dbSet("votes/"+cat+"/"+sid+"/"+MYID,1);
+  loadSug(cat);
+}
+async function delSug(cat,sid){
+  await dbDel("sug/"+cat+"/"+sid);
+  await dbDel("votes/"+cat+"/"+sid);
+  loadSug(cat);
+}
+
+/* delegation */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-action]");if(!t)return;
+  const a=t.dataset.action;
+  if(a==="addsug")addSug(t.dataset.cat);
+  else if(a==="vote")toggleVote(t.dataset.cat,t.dataset.sid);
+  else if(a==="delsug")delSug(t.dataset.cat,t.dataset.sid);
+  else if(a==="delexp")delExp(t.dataset.id);
+  else if(a==="viewrcpt")viewReceiptImage(t.dataset.id);
+  else if(a==="viewphoto")openPhoto(t.dataset.id);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const el=document.activeElement;if(el&&el.id&&el.id.startsWith("suginput-"))addSug(el.id.replace("suginput-",""));}});
+
+/* ---------- nav ---------- */
+let mapReady=false;
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  b.classList.add("on");
+  const v=b.dataset.view;document.getElementById("v-"+v).classList.add("active");
+  if(v==="map"){initMap();refreshCrew();}
+  else if(v==="program"){loadSug("bar");loadSug("disco");}
+  else if(v==="kasse")loadExpenses();
+  else if(v==="foto")loadPhotos();
+}));
+
+/* ---------- countdown ---------- */
+const START=new Date("2026-06-13T09:00:00+02:00");
+function tickCd(){const d=START-new Date();const el=document.getElementById("cd");if(d<=0){el.textContent="Vi er i gang! 🍻";return;}const days=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60;el.textContent=`Afgang om ${days}d ${h}t ${m}m`;}
+tickCd();setInterval(tickCd,30000);
+
+/* ---------- map ---------- */
+let map,crewLayer,venueLayer,myMarker;
+function vIcon(em){return L.divIcon({html:`<div class="mk vmk" style="width:34px;height:34px">${em}</div>`,className:"",iconSize:[34,34],iconAnchor:[17,17]});}
+function pIcon(name,color){return L.divIcon({html:`<div class="mk" style="width:34px;height:34px;background:${color}">${initials(name)}</div>`,className:"",iconSize:[34,34],iconAnchor:[17,17]});}
+function initMap(){
+  if(mapReady){setTimeout(()=>map.invalidateSize(),60);return;}
+  mapReady=true;
+  map=L.map("map",{zoomControl:true}).setView([55.398,10.385],14);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:20,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+  venueLayer=L.layerGroup().addTo(map);crewLayer=L.layerGroup().addTo(map);
+  const pts=[];
+  Object.values(VENUES).forEach(v=>{if(v.lat>55.6)return;L.marker([v.lat,v.lng],{icon:vIcon(v.em)}).addTo(venueLayer).bindPopup(`<b>${v.name}</b><br>${v.addr}`);pts.push([v.lat,v.lng]);});
+  if(pts.length)map.fitBounds(pts,{padding:[40,40]});
+  setTimeout(()=>map.invalidateSize(),60);
+}
+
+/* ---------- location sharing ---------- */
+let sharing=false,watchId=null;
+const toggle=document.getElementById("shareToggle"),shareSub=document.getElementById("shareSub");
+toggle.addEventListener("click",()=>sharing?stopShare():startShare());
+function startShare(){
+  if(!("geolocation" in navigator)){shareSub.textContent="Din enhed understøtter ikke lokation.";return;}
+  shareSub.textContent="Beder om adgang til lokation…";
+  watchId=navigator.geolocation.watchPosition(async pos=>{
+    sharing=true;toggle.classList.add("on");
+    const lat=pos.coords.latitude,lng=pos.coords.longitude;
+    shareSub.textContent="Du er live ✓ — de andre kan se dig";
+    if(fbReady)await dbSet("loc/"+MYID,{name:MYNAME,lat,lng,ts:Date.now()});
+    drawMe(lat,lng);refreshCrew();
+  },err=>{toggle.classList.remove("on");sharing=false;shareSub.textContent=err.code===1?"Adgang afvist — slå lokation til for app'en.":"Kunne ikke hente lokation.";},
+  {enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+}
+async function stopShare(){
+  sharing=false;toggle.classList.remove("on");
+  if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  shareSub.textContent="Du er offline. Tænd igen når du vil.";
+  if(fbReady)await dbDel("loc/"+MYID);
+  refreshCrew();
+}
+function drawMe(lat,lng){if(!map)return;if(myMarker)crewLayer.removeLayer(myMarker);myMarker=L.marker([lat,lng],{icon:pIcon(MYNAME,colorFor(MYID)),zIndexOffset:1000}).addTo(crewLayer).bindPopup("<b>Dig — "+esc(MYNAME)+"</b>");}
+function ago(ts){const s=Math.floor((Date.now()-ts)/1000);if(s<60)return "lige nu";const m=Math.floor(s/60);if(m<60)return m+" min siden";return Math.floor(m/60)+" t siden";}
+
+async function refreshCrew(){
+  const wrap=document.getElementById("crew");
+  if(!fbReady){wrap.innerHTML='<div class="empty">Live-deling virker når Firebase er sat op.<br>Se opsætningsguiden i app\'en.</div>';return;}
+  const locs=await dbList("loc")||{};
+  const people=Object.keys(locs).map(id=>({...locs[id],id})).filter(p=>p.lat&&p.lng);
+  people.sort((a,b)=>b.ts-a.ts);
+  if(map){crewLayer.clearLayers();myMarker=null;people.forEach(p=>{const stale=Date.now()-p.ts>20*60000;const col=colorFor(p.id);p._mk=L.marker([p.lat,p.lng],{icon:pIcon(p.name,stale?"#b0a99c":col),zIndexOffset:p.id===MYID?1000:0}).addTo(crewLayer).bindPopup(`<b>${p.id===MYID?"Dig — ":""}${esc(p.name)}</b><br>${ago(p.ts)}`);});}
+  if(!people.length){wrap.innerHTML='<div class="empty">Ingen er live endnu.<br>Tænd for <b>Del min lokation</b> ovenfor og vær den første 😎</div>';return;}
+  wrap.innerHTML="";
+  people.forEach(p=>{const stale=Date.now()-p.ts>20*60000;const col=colorFor(p.id);const div=document.createElement("div");div.className="person"+(stale?" stale":"");div.innerHTML=`<div class="ava" style="background:${col}">${initials(p.name)}</div><div><div class="nm">${esc(p.name)}${p.id===MYID?" (dig)":""}</div><div class="seen">${ago(p.ts)}</div></div>`;div.addEventListener("click",()=>{if(map&&p._mk){map.setView([p.lat,p.lng],16);p._mk.openPopup();}});wrap.appendChild(div);});
+}
+
+/* ---------- image compression ---------- */
+function compressImage(file,maxDim=1200,q=0.62){
+  return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{let w=img.width,h=img.height;if(Math.max(w,h)>maxDim){const s=maxDim/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q));};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"));};img.src=url;});
+}
+
+/* ---------- kasse ---------- */
+let HEAD=8,pendingExpImg=null;
+document.getElementById("headMinus").addEventListener("click",()=>{HEAD=Math.max(1,HEAD-1);document.getElementById("headN").textContent=HEAD;loadExpenses();});
+document.getElementById("headPlus").addEventListener("click",()=>{HEAD++;document.getElementById("headN").textContent=HEAD;loadExpenses();});
+document.getElementById("expImg").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;pendingExpImg=await compressImage(f);document.getElementById("expImgPrev").innerHTML=`<img src="${pendingExpImg}">`;e.target.value="";});
+document.getElementById("expAdd").addEventListener("click",addExpense);
+
+async function addExpense(){
+  const desc=document.getElementById("expDesc").value.trim();
+  const amt=parseFloat(document.getElementById("expAmt").value.replace(",","."));
+  if(!desc||!amt||amt<=0)return;
+  const id=rid();
+  if(fbReady){
+    const entry={desc,amount:amt,by:MYID,byname:MYNAME,ts:Date.now(),img:!!pendingExpImg};
+    if(pendingExpImg)entry.imgData=pendingExpImg;
+    await dbSet("exp/"+id,entry);
+  }
+  document.getElementById("expDesc").value="";
+  document.getElementById("expAmt").value="";
+  pendingExpImg=null;
+  document.getElementById("expImgPrev").innerHTML="";
+  loadExpenses();
+}
+async function delExp(id){await dbDel("exp/"+id);loadExpenses();}
+
+async function loadExpenses(){
+  const list=document.getElementById("expList");
+  if(!fbReady){list.innerHTML='<div class="empty">Kassen virker når Firebase er sat op.</div>';document.getElementById("payers").innerHTML="";return;}
+  const exps=await dbList("exp")||{};
+  const items=Object.keys(exps).map(id=>({...exps[id],id}));
+  items.sort((a,b)=>b.ts-a.ts);
+  const total=items.reduce((s,x)=>s+x.amount,0);
+  const perMand=total/HEAD;
+  document.getElementById("kTotal").textContent=kr(total);
+  document.getElementById("kPer").textContent=kr(perMand);
+  const byp={};items.forEach(x=>{byp[x.by]=byp[x.by]||{name:x.byname,paid:0};byp[x.by].paid+=x.amount;});
+  const arr=Object.values(byp).sort((a,b)=>b.paid-a.paid);
+  document.getElementById("payers").innerHTML=arr.length?arr.map(p=>{const bal=p.paid-perMand;const cls=bal>=0?"pos":"neg";const txt=bal>=0?`+${kr(bal)} kr`:`${kr(bal)} kr`;return `<div class="payer"><div><div class="pn">${esc(p.name)}</div><div class="pp">lagt ud ${kr(p.paid)} kr</div></div><div class="bal ${cls}">${txt}</div></div>`;}).join(""):"";
+  if(!items.length){list.innerHTML='<div class="empty">Ingen udgifter endnu.<br>Tilføj den første ovenfor 🧾</div>';return;}
+  list.innerHTML="";
+  items.forEach(x=>{
+    const div=document.createElement("div");div.className="expitem";
+    const thumb=x.img?`<img class="thumb" data-action="viewrcpt" data-id="${x.id}" src="${x.imgData||''}" alt="kvittering">`:`<div class="thumb">🧾</div>`;
+    div.innerHTML=`${thumb}<div class="ed"><div class="et">${esc(x.desc)}</div><div class="eb">${esc(x.byname)} · ${ago(x.ts)}</div></div><div class="ea">${kr(x.amount)} kr</div>${x.by===MYID?`<button class="delx" data-action="delexp" data-id="${x.id}">✕</button>`:""}`;
+    list.appendChild(div);
+  });
+}
+
+/* ---------- foto ---------- */
+document.getElementById("photoInput").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const data=await compressImage(f,1280,0.6);const id=rid();
+  if(fbReady)await dbSet("photo/"+id,{data,by:MYID,byname:MYNAME,ts:Date.now()});
+  e.target.value="";loadPhotos();
+});
+
+async function loadPhotos(){
+  const g=document.getElementById("gallery");
+  if(!fbReady){g.innerHTML='<div class="empty" style="grid-column:1/-1">Billeder virker når Firebase er sat op.</div>';return;}
+  const photos=await dbList("photo")||{};
+  const metas=Object.keys(photos).map(id=>({...photos[id],id}));
+  metas.sort((a,b)=>b.ts-a.ts);
+  if(!metas.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">Ingen billeder endnu — tag det første 📸</div>';return;}
+  g.innerHTML=metas.map(m=>`<div class="gphoto" data-action="viewphoto" data-id="${m.id}"><img src="${m.data}" loading="lazy"><div class="gby">${esc(m.byname||"")}</div></div>`).join("");
+  window._photoData=photos;
+}
+
+/* ---------- lightbox ---------- */
+const lb=document.getElementById("lightbox"),lbImg=document.getElementById("lbImg"),lbMeta=document.getElementById("lbMeta"),lbDel=document.getElementById("lbDel");
+let lbCurrent=null;
+document.getElementById("lbClose").addEventListener("click",()=>lb.classList.remove("on"));
+lb.addEventListener("click",e=>{if(e.target===lb)lb.classList.remove("on");});
+lbDel.addEventListener("click",async()=>{if(lbCurrent){await dbDel("photo/"+lbCurrent);lb.classList.remove("on");loadPhotos();}});
+function openPhoto(id){const d=(window._photoData||{})[id];if(!d)return;lbCurrent=id;lbImg.src=d.data;lbMeta.innerHTML=`<div class="c">${esc(d.byname||"")}</div><div class="m">${new Date(d.ts).toLocaleString('da-DK')}</div>`;lbDel.style.display=d.by===MYID?"block":"none";lb.classList.add("on");}
+function viewReceiptImage(id){
+  if(!fbReady)return;
+  dbGet("exp/"+id).then(d=>{if(!d||!d.imgData)return;lbCurrent=null;lbImg.src=d.imgData;lbMeta.innerHTML="<div class='c'>Kvittering</div>";lbDel.style.display="none";lb.classList.add("on");});
+}
+
+/* ---------- poll ---------- */
+setInterval(()=>{
+  if(document.getElementById("v-map").classList.contains("active"))refreshCrew();
+  else if(document.getElementById("v-program").classList.contains("active")){loadSug("bar");loadSug("disco");}
+  else if(document.getElementById("v-kasse").classList.contains("active"))loadExpenses();
+},15000);
+
+/* ---------- start ---------- */
+function startApp(){
+  document.getElementById("whoami").textContent=MYNAME;
+  loadSug("bar");loadSug("disco");
+  if(!fbReady){
+    // Show setup warning
+    document.querySelectorAll('.view').forEach(v=>{
+      if(!v.querySelector('.setup-note')){
+        const n=document.createElement('div');
+        n.className='setup-note';
+        n.innerHTML='⚠️ <b>Firebase ikke sat op endnu.</b> Deling virker ikke. Se <a href="#" id="infoLink">Info-fanen</a> for opsætning.';
+        v.prepend(n);
+        n.querySelector('#infoLink')?.addEventListener('click',e=>{e.preventDefault();document.querySelector('[data-view="info"]').click();});
+      }
+    });
+  }
+}
+boot();
+</script>
+</html>
