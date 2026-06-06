@@ -1,0 +1,700 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.6">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 14.0px Times; color: #155b23; -webkit-text-stroke: #155b23}
+    span.s1 {font: 12.0px Helvetica; color: #000000; -webkit-text-stroke: 0px #000000}
+    span.s2 {font-kerning: none; background-color: rgba(0, 0, 0, 0.039)}
+    span.s3 {font-kerning: none}
+    span.s4 {font-kerning: none; color: rgba(6, 21, 57, 0.7); -webkit-text-stroke: 0px rgba(6, 21, 57, 0.7)}
+    span.s5 {font: 14.0px Times; font-kerning: none; color: #155b23; background-color: rgba(0, 0, 0, 0.039); -webkit-text-stroke: 0px #155b23}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="da"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="utf-8"&gt;</p>
+<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;</p>
+<p class="p1">&lt;title&gt;Frokostfolket · Odense&lt;/title&gt;</p>
+<p class="p1">&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;</p>
+<p class="p1">&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;</p>
+<p class="p1">&lt;link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Outfit:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"&gt;</p>
+<p class="p1">&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"&gt;</p>
+<p class="p1">&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Firebase for real-time shared storage --&gt;</p>
+<p class="p1">&lt;script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>:root{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--bg:#f6f4ef;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--card:#ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--card2:#f3f0e9;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--line:#e8e3d8;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--txt:#1b1e25;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--muted:#857f72;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--orange:#f15a22;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--orange-d:#cf4612;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--teal:#0fae9e;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--teal-d:#0a8478;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--gold:#d99100;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--shadow:0 6px 22px rgba(28,24,18,.07);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>--shadow-s:0 2px 8px rgba(28,24,18,.06);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>body{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>min-height:100vh;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background:</p>
+<p class="p1"><span class="Apple-converted-space">      </span>radial-gradient(110% 70% at 0% 0%, rgba(241,90,34,.07), transparent 55%),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>radial-gradient(110% 80% at 100% 0%, rgba(15,174,158,.08), transparent 55%),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>var(--bg);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.app{max-width:540px;margin:0 auto;padding:0 0 100px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>input,button,textarea{font-family:'Outfit',sans-serif;}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>header{position:relative;overflow:hidden;padding:28px 20px 22px;border-bottom:1px solid var(--line);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.kicker{font-weight:800;letter-spacing:.22em;font-size:11px;color:var(--teal-d);text-transform:uppercase;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>h1{margin:7px 0 0;font-family:'Anton',sans-serif;font-weight:400;font-size:48px;line-height:.9;letter-spacing:.5px;text-transform:uppercase;color:var(--txt);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>h1 .o{color:var(--orange);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.dates{color:var(--muted);font-weight:600;font-size:14px;margin-top:8px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.countdown{margin-top:14px;display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-s);color:var(--orange-d);padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.countdown .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 1.8s infinite;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(241,90,34,.5)}70%{box-shadow:0 0 0 9px rgba(241,90,34,0)}100%{box-shadow:0 0 0 0 rgba(241,90,34,0)}}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.view{display:none;animation:fade .25s ease;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.view.active{display:block;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.daytab{display:flex;gap:8px;padding:18px 16px 4px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.daytab button{flex:1;background:#fff;border:1px solid var(--line);color:var(--muted);padding:11px;border-radius:13px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s;box-shadow:var(--shadow-s);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.daytab button.on{background:var(--orange);border-color:var(--orange);color:#fff;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.day{display:none;padding:8px 16px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.day.on{display:block;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ev{display:flex;gap:14px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.rail{display:flex;flex-direction:column;align-items:center;width:52px;flex:none;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.time{font-family:'Anton';font-size:18px;color:var(--teal-d);letter-spacing:.5px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.stem{width:2px;flex:1;background:var(--line);margin-top:4px;min-height:14px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ev:last-child .stem{background:transparent;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.card{flex:1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:14px;position:relative;box-shadow:var(--shadow);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.card .em{position:absolute;top:14px;right:15px;font-size:20px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.card h3{margin:0 0 3px;font-size:17px;font-weight:800;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.place{color:var(--orange-d);font-weight:700;font-size:13.5px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.addr{color:var(--muted);font-size:13px;margin-top:2px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.note{color:#5e574a;font-size:13px;margin-top:9px;line-height:1.45;border-left:3px solid var(--teal);padding-left:10px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border-radius:11px;padding:8px 12px;font-weight:700;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--txt);cursor:pointer;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btn.map{background:rgba(15,174,158,.1);border-color:rgba(15,174,158,.35);color:var(--teal-d);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.btn.web{background:rgba(241,90,34,.1);border-color:rgba(241,90,34,.35);color:var(--orange-d);}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sugcard h3{margin-bottom:2px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sublabel{color:var(--muted);font-size:13px;margin-bottom:11px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.suglist{display:flex;flex-direction:column;gap:8px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sugrow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:8px 9px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.votebtn{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-weight:800;font-size:13px;cursor:pointer;color:var(--muted);min-width:50px;justify-content:center;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.votebtn.on{background:var(--orange);border-color:var(--orange);color:#fff;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sugtxt{flex:1;min-width:0;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sugtxt .st{font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.sugtxt .sby{color:var(--muted);font-size:12px;margin-top:1px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.delx{border:none;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 6px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.suginput{display:flex;gap:8px;margin-top:11px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.suginput input{flex:1;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:14px;outline:none;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.suginput input:focus{border-color:var(--orange);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.suginput .add{background:var(--teal);border:none;color:#fff;font-weight:800;font-size:18px;border-radius:11px;width:46px;cursor:pointer;flex:none;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.hint{color:var(--muted);font-size:13px;padding:6px 2px;line-height:1.4;}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.pad{padding:16px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ibox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ibox h3{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ibox p{margin:6px 0;color:var(--muted);font-size:14px;line-height:1.5;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ibox b{color:var(--txt);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ibox a{color:var(--teal-d);}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>#mapwrap{padding:14px 16px 0;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#map{height:60vh;min-height:330px;border-radius:18px;border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow);background:#eee;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.share{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 16px 0;box-shadow:var(--shadow);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.share .lbl{font-weight:800;font-size:15px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.share .sub{color:var(--muted);font-size:12.5px;margin-top:2px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.toggle{width:58px;height:32px;border-radius:999px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none;cursor:pointer;transition:.2s;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.toggle:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#c8c2b5;transition:.2s;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.toggle.on{background:rgba(15,174,158,.25);border-color:var(--teal);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.toggle.on:after{left:29px;background:var(--teal);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.crewlist{padding:6px 16px 0;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.crewlist h4{font-family:'Anton';font-weight:400;font-size:15px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:16px 4px 9px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.person{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:9px;cursor:pointer;box-shadow:var(--shadow-s);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ava{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.person .nm{font-weight:700;font-size:15px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.person .seen{color:var(--muted);font-size:12px;margin-top:1px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.person.stale{opacity:.55;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.empty{color:var(--muted);font-size:13.5px;text-align:center;padding:18px 10px;line-height:1.5;}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.kassehead{display:flex;gap:12px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.kbox{flex:1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.kbig{font-family:'Anton';font-weight:400;font-size:30px;letter-spacing:.5px;line-height:1;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.kbox.tot .kbig{color:var(--orange);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.kbox.per .kbig{color:var(--teal-d);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.ksub{color:var(--muted);font-size:12.5px;margin-top:6px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.headctl{display:inline-flex;align-items:center;gap:8px;margin-top:8px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.headctl button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-weight:800;cursor:pointer;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.headctl span{font-weight:800;min-width:18px;text-align:center;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.payers{margin-top:14px;display:flex;flex-direction:column;gap:8px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.payer{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;box-shadow:var(--shadow-s);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.payer .pn{font-weight:700;font-size:14.5px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.payer .pp{color:var(--muted);font-size:12px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.bal{font-weight:800;font-size:14px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.bal.pos{color:var(--teal-d);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.bal.neg{color:var(--orange-d);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.addexp{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:16px;box-shadow:var(--shadow);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.addexp .lab{font-weight:800;font-size:14px;margin-bottom:10px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.addexp input[type=text],.addexp input[type=number]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:12px;font-size:14px;outline:none;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.addexp input:focus{border-color:var(--orange);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.addexp .row{display:flex;gap:8px;margin-top:8px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.addexp .row input{flex:1;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.photobtn{display:flex;align-items:center;justify-content:center;width:48px;border:1px solid var(--line);border-radius:11px;background:var(--card2);font-size:20px;cursor:pointer;flex:none;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.addexp .go{background:var(--orange);color:#fff;border:none;border-radius:11px;padding:0 18px;font-weight:800;cursor:pointer;flex:none;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.imgprev{margin-top:10px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.imgprev img{max-height:90px;border-radius:10px;border:1px solid var(--line);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.explist{margin-top:16px;display:flex;flex-direction:column;gap:9px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.expitem{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;box-shadow:var(--shadow-s);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.thumb{width:42px;height:42px;border-radius:9px;object-fit:cover;flex:none;border:1px solid var(--line);cursor:pointer;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:18px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.expitem .ed{flex:1;min-width:0;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.expitem .et{font-weight:700;font-size:14.5px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.expitem .eb{color:var(--muted);font-size:12px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.expitem .ea{font-weight:800;font-size:15px;white-space:nowrap;}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.bigphoto{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--orange);color:#fff;border:none;border-radius:16px;padding:16px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:var(--shadow);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gphoto{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:var(--card2);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gphoto img{width:100%;height:100%;object-fit:cover;display:block;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gphoto .gby{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:10px;font-weight:700;padding:10px 6px 4px;}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lightbox{position:fixed;inset:0;z-index:3000;background:rgba(20,18,14,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lightbox.on{display:flex;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lightbox img{max-width:100%;max-height:74vh;border-radius:14px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lbmeta{color:#fff;margin-top:14px;text-align:center;font-weight:600;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lbmeta .c{font-size:16px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lbmeta .m{font-size:13px;opacity:.7;margin-top:3px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lbbtns{display:flex;gap:10px;margin-top:16px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lbbtns button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:11px;padding:10px 18px;font-weight:700;cursor:pointer;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.lbbtns button.del{background:rgba(241,90,34,.85);border-color:transparent;}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;max-width:540px;margin:0 auto;background:rgba(246,244,239,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom));}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>nav button{flex:1;background:none;border:none;color:var(--muted);font-weight:700;font-size:10.5px;padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;letter-spacing:.2px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>nav button .ic{font-size:20px;line-height:1;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>nav button.on{color:var(--orange);}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gate{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gate .box{max-width:380px;width:100%;text-align:center;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gate h2{font-family:'Anton';font-weight:400;font-size:34px;text-transform:uppercase;margin:6px 0 4px;line-height:1;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gate p{color:var(--muted);font-size:14px;margin:8px 0 20px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gate input{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--txt);font-size:17px;font-weight:600;padding:15px 16px;text-align:center;outline:none;box-shadow:var(--shadow-s);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gate input:focus{border-color:var(--orange);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gate .go{width:100%;margin-top:12px;background:var(--orange);color:#fff;border:none;border-radius:14px;font-weight:800;font-size:16px;padding:15px;cursor:pointer;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.gate .go:disabled{opacity:.4;}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.leaflet-popup-content-wrapper{background:#fff;color:var(--txt);border-radius:12px;box-shadow:var(--shadow);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.leaflet-popup-content{font-weight:600;margin:10px 13px;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.mk{display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.vmk{font-size:17px;background:#fff;border:2px solid var(--txt);}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>.setup-note{background:rgba(15,174,158,.1);border:1px solid rgba(15,174,158,.4);border-radius:14px;padding:14px 16px;margin:14px 16px;font-size:13px;color:var(--teal-d);line-height:1.5;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.setup-note b{color:var(--teal-d);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.setup-note a{color:var(--teal-d);}</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- ONBOARDING --&gt;</p>
+<p class="p1">&lt;div class="gate" id="gate"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="box"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="kicker" style="color:var(--teal-d)"&gt;Frokostfolket · Odense&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Hvem er du?&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p&gt;Skriv dit navn, så de andre kan se hvor du er på kortet.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="nameInput" placeholder="Dit navn" autocomplete="off" maxlength="20"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="go" id="goBtn" disabled&gt;Kom i gang →&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div class="app"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;header&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="kicker"&gt;Frokostfolket tager til&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h1&gt;&lt;span class="o"&gt;Odense&lt;/span&gt;&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="dates"&gt;13.–14. juni · 8 mand · overnatning&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="countdown"&gt;&lt;span class="dot"&gt;&lt;/span&gt;&lt;span id="cd"&gt;…&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section class="view active" id="v-program"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="daytab"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="on" data-day="d1"&gt;Lørdag 13.&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button data-day="d2"&gt;Søndag 14.&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="day on" id="d1"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="day" id="d2"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section class="view" id="v-map"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="share"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;&lt;div class="lbl"&gt;Del min lokation&lt;/div&gt;&lt;div class="sub" id="shareSub"&gt;Tænd, så de andre kan se dig live&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="toggle" id="shareToggle"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="mapwrap"&gt;&lt;div id="map"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="crewlist"&gt;&lt;h4&gt;Hvem er live&lt;/h4&gt;&lt;div id="crew"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section class="view" id="v-kasse"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="pad"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="kassehead"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kbox tot"&gt;&lt;div class="kbig" id="kTotal"&gt;0&lt;/div&gt;&lt;div class="ksub"&gt;kr i kassen&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kbox per"&gt;&lt;div class="kbig" id="kPer"&gt;0&lt;/div&gt;&lt;div class="ksub"&gt;kr pr. mand&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="headctl"&gt;&lt;button id="headMinus"&gt;−&lt;/button&gt;&lt;span id="headN"&gt;8&lt;/span&gt;&lt;button id="headPlus"&gt;+&lt;/button&gt;&lt;span style="color:var(--muted);font-size:12px"&gt;mand&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="payers" id="payers"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="addexp"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="lab"&gt;Tilføj udgift&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" id="expDesc" placeholder="Hvad? (fx øl på UBN)" maxlength="40"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="number" id="expAmt" inputmode="decimal" placeholder="Beløb (kr)"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="photobtn"&gt;📷&lt;input type="file" id="expImg" accept="image/*" hidden&gt;&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button class="go" id="expAdd"&gt;Tilføj&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="imgprev" id="expImgPrev"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="explist" id="expList"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section class="view" id="v-foto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="pad"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;label class="bigphoto"&gt;📸 Tilføj billede&lt;input type="file" id="photoInput" accept="image/*" hidden&gt;&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="gallery" id="gallery"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;section class="view" id="v-info"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="pad"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="ibox"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3&gt;🛏️ Hotel&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;&lt;b&gt;CABINN Odense&lt;/b&gt;&lt;br&gt;Østre Stationsvej 7–9, 5000 Odense&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;Indtjekning kl. 17. Tæt på banegården og centrum.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="btns"&gt;&lt;a class="btn map" target="_blank" href="https://www.google.com/maps/search/?api=1&amp;query=55.4012215%2C10.3889721"&gt;📍 Åbn i Maps&lt;/a&gt;&lt;a class="btn" href="tel:+4563145700"&gt;📞 Ring til hotellet&lt;/a&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="ibox"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3&gt;🚲 Vandcykler — øl undervejs?&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;Turen går på Odense Å fra Filosofgangen. &lt;b&gt;Tag øl med ombord&lt;/b&gt; 🍺 og læg til hvor I vil.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;&lt;b&gt;Munke Mose&lt;/b&gt; ligger lige ved afgangsstedet — perfekt grøn pause-plet. Sydpå kommer I mod &lt;b&gt;Fruens Bøge&lt;/b&gt;. Smid jeres egne idéer i gruppen!&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="ibox"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3&gt;📲 Sådan virker app'en&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;&lt;b&gt;Kort:&lt;/b&gt; tænd &lt;b&gt;Del min lokation&lt;/b&gt;, så ser de andre dig live — guld værd sent på aftenen.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;&lt;b&gt;Program:&lt;/b&gt; skriv forslag til bar og diskotek nederst og stem på favoritten.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;&lt;b&gt;Kasse:&lt;/b&gt; tilføj udgifter (med kvittering!) så I nemt kan dele regningen bagefter.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="ibox"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3&gt;🙋 Det er dig&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;Logget ind som &lt;b id="whoami"&gt;—&lt;/b&gt;. &lt;a id="changeName" href="#"&gt;Skift navn&lt;/a&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/section&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;nav&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="on" data-view="program"&gt;&lt;span class="ic"&gt;🗓️&lt;/span&gt;Program&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button data-view="map"&gt;&lt;span class="ic"&gt;📍&lt;/span&gt;Kort&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button data-view="kasse"&gt;&lt;span class="ic"&gt;💰&lt;/span&gt;Kasse&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button data-view="foto"&gt;&lt;span class="ic"&gt;📸&lt;/span&gt;Foto&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button data-view="info"&gt;&lt;span class="ic"&gt;ℹ️&lt;/span&gt;Info&lt;/button&gt;</p>
+<p class="p1">&lt;/nav&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div class="lightbox" id="lightbox"&gt;&lt;img id="lbImg"&gt;&lt;div class="lbmeta" id="lbMeta"&gt;&lt;/div&gt;&lt;div class="lbbtns"&gt;&lt;button id="lbClose"&gt;Luk&lt;/button&gt;&lt;button class="del" id="lbDel" style="display:none"&gt;Slet&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">/* ===== FIREBASE CONFIG =====</p>
+<p class="p1"><span class="Apple-converted-space">   </span>Erstat med dine egne værdier fra Firebase Console</p>
+<p class="p1"><span class="Apple-converted-space">   </span>(se README nedenfor)</p>
+<p class="p1"><span class="Apple-converted-space">   </span>========================= */</p>
+<p class="p1">const FIREBASE_CONFIG = {</p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>apiKey: "</span><span class="s2">AIzaSyCS-KvAF7ICxWazM5QC0zjzW6TfB_msdPQ</span><span class="s1">",</span></p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>authDomain: "</span><span class="s2">frokostfolket-7e41e.firebaseapp.com</span><span class="s1">",</span></p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>databaseURL: "</span><span class="s3">https://frokostfolket-7e41e-default-rtdb.europe-west1.firebasedatabase.app"</span><span class="s4">,</span></p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>projectId: "</span><span class="s2">frokostfolket-7e41e</span><span class="s1">",</span></p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>storageBucket: "</span><span class="s2">frokostfolket-7e41e.firebasestorage.app</span><span class="s1">",</span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>messagingSenderId: "<span class="s5">645138299392</span>",</p>
+<p class="p3"><span class="s1"><span class="Apple-converted-space">  </span>appId: "</span><span class="s2">1:645138299392:web:eb4a548c8dcce327ee76e5</span><span class="s1">"</span></p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- data ---------- */</p>
+<p class="p1">const VENUES = {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>hedensted:{name:"Mødested: Nego &amp; Krog",addr:"Rørkjærvej 12, 8722 Hedensted",lat:55.7711,lng:9.6995,em:"🚗"},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>eydes:{name:"Eydes",addr:"Kongensgade 31a, 5000 Odense",lat:55.3965015,lng:10.3817962,em:"🍳",web:"https://eydes.dk/"},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>boulders:{name:"Boulders Odense",addr:"Wichmandsgade 11, 5000 Odense",lat:55.4023156,lng:10.3727816,em:"🧗",web:"https://boulders.dk/odense/"},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>vandcykel:{name:"Odense River Sailing",addr:"Filosofgangen 30, 5000 Odense",lat:55.3922132,lng:10.3806925,em:"🚲"},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>cabinn:{name:"CABINN Odense",addr:"Østre Stationsvej 7–9, 5000 Odense",lat:55.4012215,lng:10.3889721,em:"🛏️"},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>ubn:{name:"UBN",addr:"Asylgade 3, 5000 Odense",lat:55.3966667,lng:10.3872222,em:"🍽️"},</p>
+<p class="p1">};</p>
+<p class="p1">const PROG = {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>d1:[</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{t:"09:00",h:"Afgang fra Hedensted",v:"hedensted",note:"Vi mødes hos Nego &amp; Krog."},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{t:"10:00",h:"Morgenmad",v:"eydes"},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{t:"12:00",h:"Klatring",v:"boulders",note:"Ca. kl. 12."},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{t:"15:00",h:"Vandcykel på Odense Å",v:"vandcykel",note:"Kom med idéer til hvor vi lægger til og får en øl 🍺"},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{t:"17:00",h:"Indtjekning på hotel",v:"cabinn",note:"Ca. kl. 17."},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{t:"19:00",h:"Dinner &amp; Drinks",v:"ubn"},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{t:"22:00",h:"Vi finder en bar",sug:"bar",em:"🍻"},</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{t:"00:00",h:"Vi finder et diskotek",sug:"disco",em:"🕺"},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>],</p>
+<p class="p1"><span class="Apple-converted-space">  </span>d2:[{t:"10:00",h:"Morgenmad",em:"☕"},{t:"11:00",h:"Hjemtur",em:"🏠"}],</p>
+<p class="p1">};</p>
+<p class="p1">const COLORS=["#f15a22","#0fae9e","#d99100","#7c5cff","#e0457a","#3aa655","#2e8bd6","#e8702a","#9b6bd6","#d65b6b"];</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- firebase / storage ---------- */</p>
+<p class="p1">let db = null;</p>
+<p class="p1">function initFirebase() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!firebase || FIREBASE_CONFIG.apiKey === "DIN_API_KEY") return false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>firebase.initializeApp(FIREBASE_CONFIG);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>db = firebase.database();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return true;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>} catch(e) { return false; }</p>
+<p class="p1">}</p>
+<p class="p1">const fbReady = initFirebase();</p>
+<p class="p2"><br></p>
+<p class="p1">const rid=()=&gt;Math.random().toString(36).slice(2,9);</p>
+<p class="p1">const kr=n=&gt;Math.round(n).toLocaleString('da-DK');</p>
+<p class="p2"><br></p>
+<p class="p1">// Local storage fallback</p>
+<p class="p1">function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}</p>
+<p class="p1">function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}</p>
+<p class="p1">function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}</p>
+<p class="p2"><br></p>
+<p class="p1">// Firebase helpers</p>
+<p class="p1">async function dbGet(path){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!db)return null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const snap=await db.ref(path).get();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return snap.exists()?snap.val():null;</p>
+<p class="p1">}</p>
+<p class="p1">async function dbSet(path,val){if(!db)return;await db.ref(path).set(val);}</p>
+<p class="p1">async function dbDel(path){if(!db)return;await db.ref(path).remove();}</p>
+<p class="p1">async function dbList(path){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!db)return {};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const snap=await db.ref(path).get();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return snap.exists()?snap.val():{};</p>
+<p class="p1">}</p>
+<p class="p1">function dbListen(path,cb){if(db)db.ref(path).on('value',snap=&gt;cb(snap.exists()?snap.val():null));}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- identity ---------- */</p>
+<p class="p1">let MYID=null,MYNAME=null;</p>
+<p class="p1">function colorFor(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))&gt;&gt;&gt;0;return COLORS[h%COLORS.length];}</p>
+<p class="p1">function initials(n){return (n||"?").trim().split(/\s+/).map(w=&gt;w[0]).join("").slice(0,2).toUpperCase();}</p>
+<p class="p2"><br></p>
+<p class="p1">async function boot(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>MYID=lsGet("myid");MYNAME=lsGet("myname");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!MYID){MYID="u"+rid();lsSet("myid",MYID);}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(MYNAME){closeGate();startApp();}else openGate();</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">const gate=document.getElementById("gate");</p>
+<p class="p1">function openGate(){gate.style.display="flex";}</p>
+<p class="p1">function closeGate(){gate.style.display="none";}</p>
+<p class="p1">const nameInput=document.getElementById("nameInput"),goBtn=document.getElementById("goBtn");</p>
+<p class="p1">nameInput.addEventListener("input",()=&gt;goBtn.disabled=nameInput.value.trim().length&lt;1);</p>
+<p class="p1">nameInput.addEventListener("keydown",e=&gt;{if(e.key==="Enter"&amp;&amp;!goBtn.disabled)goBtn.click();});</p>
+<p class="p1">goBtn.addEventListener("click",()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>MYNAME=nameInput.value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>lsSet("myname",MYNAME);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>closeGate();startApp();</p>
+<p class="p1">});</p>
+<p class="p1">document.getElementById("changeName").addEventListener("click",e=&gt;{e.preventDefault();nameInput.value=MYNAME||"";goBtn.disabled=false;openGate();});</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- program ---------- */</p>
+<p class="p1">const esc=s=&gt;(s||"").replace(/[&lt;&gt;&amp;"]/g,c=&gt;({'&lt;':'&amp;lt;','&gt;':'&amp;gt;','&amp;':'&amp;amp;','"':'&amp;quot;'}[c]));</p>
+<p class="p1">function gmaps(lat,lng){return "https://www.google.com/maps/search/?api=1&amp;query="+lat+"%2C"+lng;}</p>
+<p class="p1">function renderDay(id){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const el=document.getElementById(id);el.innerHTML="";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>PROG[id].forEach(ev=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const v=ev.v?VENUES[ev.v]:null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const em=ev.em||(v&amp;&amp;v.em)||"📌";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(ev.sug){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.insertAdjacentHTML("beforeend",`</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ev"&gt;&lt;div class="rail"&gt;&lt;div class="time"&gt;${ev.t}&lt;/div&gt;&lt;div class="stem"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="card sugcard"&gt;&lt;div class="em"&gt;${em}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h3&gt;${ev.h}&lt;/h3&gt;&lt;div class="sublabel"&gt;Skriv jeres forslag — stem på favoritten 👍&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="suglist" id="suglist-${ev.sug}"&gt;&lt;div class="hint"&gt;Henter…&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="suginput"&gt;&lt;input id="suginput-${ev.sug}" placeholder="Foreslå ${ev.sug==='bar'?'en bar':'et diskotek'}…" maxlength="60"&gt;&lt;button class="add" data-action="addsug" data-cat="${ev.sug}"&gt;+&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;&lt;/div&gt;`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let btns="";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(v){btns+=`&lt;a class="btn map" target="_blank" href="${gmaps(v.lat,v.lng)}"&gt;📍 Åbn i Maps&lt;/a&gt;`;}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(v&amp;&amp;v.web){btns+=`&lt;a class="btn web" target="_blank" href="${v.web}"&gt;🔗 Hjemmeside&lt;/a&gt;`;}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el.insertAdjacentHTML("beforeend",`</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="ev"&gt;&lt;div class="rail"&gt;&lt;div class="time"&gt;${ev.t}&lt;/div&gt;&lt;div class="stem"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card"&gt;&lt;div class="em"&gt;${em}&lt;/div&gt;&lt;h3&gt;${ev.h}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>${v?`&lt;div class="place"&gt;${v.name}&lt;/div&gt;&lt;div class="addr"&gt;${v.addr}&lt;/div&gt;`:""}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>${ev.note?`&lt;div class="note"&gt;${ev.note}&lt;/div&gt;`:""}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>${btns?`&lt;div class="btns"&gt;${btns}&lt;/div&gt;`:""}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;&lt;/div&gt;`);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p1">renderDay("d1");renderDay("d2");</p>
+<p class="p1">document.querySelectorAll(".daytab button").forEach(b=&gt;b.addEventListener("click",()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll(".daytab button").forEach(x=&gt;x.classList.remove("on"));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll(".day").forEach(x=&gt;x.classList.remove("on"));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>b.classList.add("on");document.getElementById(b.dataset.day).classList.add("on");</p>
+<p class="p1">}));</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- suggestions ---------- */</p>
+<p class="p1">async function loadSug(cat){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const box=document.getElementById("suglist-"+cat);if(!box)return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let sugs={},votes={};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(fbReady){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>sugs=await dbList("sug/"+cat)||{};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>votes=await dbList("votes/"+cat)||{};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const tally={},mine={};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Object.keys(votes).forEach(sid=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>Object.keys(votes[sid]||{}).forEach(uid=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>tally[sid]=(tally[sid]||0)+1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(uid===MYID)mine[sid]=true;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const items=Object.keys(sugs).map(id=&gt;({...sugs[id],id}));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!items.length){box.innerHTML='&lt;div class="hint"&gt;Ingen forslag endnu — vær den første 👇&lt;/div&gt;';return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>items.sort((a,b)=&gt;(tally[b.id]||0)-(tally[a.id]||0)||a.ts-b.ts);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>box.innerHTML=items.map(it=&gt;`</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="sugrow"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="votebtn ${mine[it.id]?'on':''}" data-action="vote" data-cat="${cat}" data-sid="${it.id}"&gt;👍 &lt;span&gt;${tally[it.id]||0}&lt;/span&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="sugtxt"&gt;&lt;div class="st"&gt;${esc(it.text)}&lt;/div&gt;&lt;div class="sby"&gt;${esc(it.byname)}&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>${it.by===MYID?`&lt;button class="delx" data-action="delsug" data-cat="${cat}" data-sid="${it.id}"&gt;✕&lt;/button&gt;`:""}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;`).join("");</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">async function addSug(cat){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const inp=document.getElementById("suginput-"+cat);const text=inp.value.trim();if(!text)return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>inp.value="";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!fbReady){loadSug(cat);return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const id=rid();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>await dbSet("sug/"+cat+"/"+id,{text,by:MYID,byname:MYNAME,ts:Date.now()});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>await dbSet("votes/"+cat+"/"+id+"/"+MYID,1);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>loadSug(cat);</p>
+<p class="p1">}</p>
+<p class="p1">async function toggleVote(cat,sid){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!fbReady)return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const cur=await dbGet("votes/"+cat+"/"+sid+"/"+MYID);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(cur)await dbDel("votes/"+cat+"/"+sid+"/"+MYID);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else await dbSet("votes/"+cat+"/"+sid+"/"+MYID,1);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>loadSug(cat);</p>
+<p class="p1">}</p>
+<p class="p1">async function delSug(cat,sid){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>await dbDel("sug/"+cat+"/"+sid);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>await dbDel("votes/"+cat+"/"+sid);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>loadSug(cat);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* delegation */</p>
+<p class="p1">document.addEventListener("click",e=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const t=e.target.closest("[data-action]");if(!t)return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const a=t.dataset.action;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(a==="addsug")addSug(t.dataset.cat);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(a==="vote")toggleVote(t.dataset.cat,t.dataset.sid);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(a==="delsug")delSug(t.dataset.cat,t.dataset.sid);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(a==="delexp")delExp(t.dataset.id);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(a==="viewrcpt")viewReceiptImage(t.dataset.id);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(a==="viewphoto")openPhoto(t.dataset.id);</p>
+<p class="p1">});</p>
+<p class="p1">document.addEventListener("keydown",e=&gt;{if(e.key==="Enter"){const el=document.activeElement;if(el&amp;&amp;el.id&amp;&amp;el.id.startsWith("suginput-"))addSug(el.id.replace("suginput-",""));}});</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- nav ---------- */</p>
+<p class="p1">let mapReady=false;</p>
+<p class="p1">document.querySelectorAll("nav button").forEach(b=&gt;b.addEventListener("click",()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll("nav button").forEach(x=&gt;x.classList.remove("on"));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll(".view").forEach(x=&gt;x.classList.remove("active"));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>b.classList.add("on");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const v=b.dataset.view;document.getElementById("v-"+v).classList.add("active");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(v==="map"){initMap();refreshCrew();}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(v==="program"){loadSug("bar");loadSug("disco");}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(v==="kasse")loadExpenses();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(v==="foto")loadPhotos();</p>
+<p class="p1">}));</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- countdown ---------- */</p>
+<p class="p1">const START=new Date("2026-06-13T09:00:00+02:00");</p>
+<p class="p1">function tickCd(){const d=START-new Date();const el=document.getElementById("cd");if(d&lt;=0){el.textContent="Vi er i gang! 🍻";return;}const days=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60;el.textContent=`Afgang om ${days}d ${h}t ${m}m`;}</p>
+<p class="p1">tickCd();setInterval(tickCd,30000);</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- map ---------- */</p>
+<p class="p1">let map,crewLayer,venueLayer,myMarker;</p>
+<p class="p1">function vIcon(em){return L.divIcon({html:`&lt;div class="mk vmk" style="width:34px;height:34px"&gt;${em}&lt;/div&gt;`,className:"",iconSize:[34,34],iconAnchor:[17,17]});}</p>
+<p class="p1">function pIcon(name,color){return L.divIcon({html:`&lt;div class="mk" style="width:34px;height:34px;background:${color}"&gt;${initials(name)}&lt;/div&gt;`,className:"",iconSize:[34,34],iconAnchor:[17,17]});}</p>
+<p class="p1">function initMap(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(mapReady){setTimeout(()=&gt;map.invalidateSize(),60);return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>mapReady=true;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>map=L.map("map",{zoomControl:true}).setView([55.398,10.385],14);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:20,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>venueLayer=L.layerGroup().addTo(map);crewLayer=L.layerGroup().addTo(map);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const pts=[];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>Object.values(VENUES).forEach(v=&gt;{if(v.lat&gt;55.6)return;L.marker([v.lat,v.lng],{icon:vIcon(v.em)}).addTo(venueLayer).bindPopup(`&lt;b&gt;${v.name}&lt;/b&gt;&lt;br&gt;${v.addr}`);pts.push([v.lat,v.lng]);});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(pts.length)map.fitBounds(pts,{padding:[40,40]});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>setTimeout(()=&gt;map.invalidateSize(),60);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- location sharing ---------- */</p>
+<p class="p1">let sharing=false,watchId=null;</p>
+<p class="p1">const toggle=document.getElementById("shareToggle"),shareSub=document.getElementById("shareSub");</p>
+<p class="p1">toggle.addEventListener("click",()=&gt;sharing?stopShare():startShare());</p>
+<p class="p1">function startShare(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!("geolocation" in navigator)){shareSub.textContent="Din enhed understøtter ikke lokation.";return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>shareSub.textContent="Beder om adgang til lokation…";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>watchId=navigator.geolocation.watchPosition(async pos=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>sharing=true;toggle.classList.add("on");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const lat=pos.coords.latitude,lng=pos.coords.longitude;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>shareSub.textContent="Du er live ✓ — de andre kan se dig";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(fbReady)await dbSet("loc/"+MYID,{name:MYNAME,lat,lng,ts:Date.now()});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>drawMe(lat,lng);refreshCrew();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>},err=&gt;{toggle.classList.remove("on");sharing=false;shareSub.textContent=err.code===1?"Adgang afvist — slå lokation til for app'en.":"Kunne ikke hente lokation.";},</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{enableHighAccuracy:true,maximumAge:10000,timeout:15000});</p>
+<p class="p1">}</p>
+<p class="p1">async function stopShare(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>sharing=false;toggle.classList.remove("on");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>shareSub.textContent="Du er offline. Tænd igen når du vil.";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(fbReady)await dbDel("loc/"+MYID);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>refreshCrew();</p>
+<p class="p1">}</p>
+<p class="p1">function drawMe(lat,lng){if(!map)return;if(myMarker)crewLayer.removeLayer(myMarker);myMarker=L.marker([lat,lng],{icon:pIcon(MYNAME,colorFor(MYID)),zIndexOffset:1000}).addTo(crewLayer).bindPopup("&lt;b&gt;Dig — "+esc(MYNAME)+"&lt;/b&gt;");}</p>
+<p class="p1">function ago(ts){const s=Math.floor((Date.now()-ts)/1000);if(s&lt;60)return "lige nu";const m=Math.floor(s/60);if(m&lt;60)return m+" min siden";return Math.floor(m/60)+" t siden";}</p>
+<p class="p2"><br></p>
+<p class="p1">async function refreshCrew(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const wrap=document.getElementById("crew");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!fbReady){wrap.innerHTML='&lt;div class="empty"&gt;Live-deling virker når Firebase er sat op.&lt;br&gt;Se opsætningsguiden i app\'en.&lt;/div&gt;';return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const locs=await dbList("loc")||{};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const people=Object.keys(locs).map(id=&gt;({...locs[id],id})).filter(p=&gt;p.lat&amp;&amp;p.lng);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>people.sort((a,b)=&gt;b.ts-a.ts);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(map){crewLayer.clearLayers();myMarker=null;people.forEach(p=&gt;{const stale=Date.now()-p.ts&gt;20*60000;const col=colorFor(p.id);p._mk=L.marker([p.lat,p.lng],{icon:pIcon(p.name,stale?"#b0a99c":col),zIndexOffset:p.id===MYID?1000:0}).addTo(crewLayer).bindPopup(`&lt;b&gt;${p.id===MYID?"Dig — ":""}${esc(p.name)}&lt;/b&gt;&lt;br&gt;${ago(p.ts)}`);});}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!people.length){wrap.innerHTML='&lt;div class="empty"&gt;Ingen er live endnu.&lt;br&gt;Tænd for &lt;b&gt;Del min lokation&lt;/b&gt; ovenfor og vær den første 😎&lt;/div&gt;';return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>wrap.innerHTML="";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>people.forEach(p=&gt;{const stale=Date.now()-p.ts&gt;20*60000;const col=colorFor(p.id);const div=document.createElement("div");div.className="person"+(stale?" stale":"");div.innerHTML=`&lt;div class="ava" style="background:${col}"&gt;${initials(p.name)}&lt;/div&gt;&lt;div&gt;&lt;div class="nm"&gt;${esc(p.name)}${p.id===MYID?" (dig)":""}&lt;/div&gt;&lt;div class="seen"&gt;${ago(p.ts)}&lt;/div&gt;&lt;/div&gt;`;div.addEventListener("click",()=&gt;{if(map&amp;&amp;p._mk){map.setView([p.lat,p.lng],16);p._mk.openPopup();}});wrap.appendChild(div);});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- image compression ---------- */</p>
+<p class="p1">function compressImage(file,maxDim=1200,q=0.62){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>return new Promise((res,rej)=&gt;{const img=new Image();const url=URL.createObjectURL(file);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>img.onload=()=&gt;{let w=img.width,h=img.height;if(Math.max(w,h)&gt;maxDim){const s=maxDim/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q));};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>img.onerror=()=&gt;{URL.revokeObjectURL(url);rej(new Error("img"));};img.src=url;});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- kasse ---------- */</p>
+<p class="p1">let HEAD=8,pendingExpImg=null;</p>
+<p class="p1">document.getElementById("headMinus").addEventListener("click",()=&gt;{HEAD=Math.max(1,HEAD-1);document.getElementById("headN").textContent=HEAD;loadExpenses();});</p>
+<p class="p1">document.getElementById("headPlus").addEventListener("click",()=&gt;{HEAD++;document.getElementById("headN").textContent=HEAD;loadExpenses();});</p>
+<p class="p1">document.getElementById("expImg").addEventListener("change",async e=&gt;{const f=e.target.files[0];if(!f)return;pendingExpImg=await compressImage(f);document.getElementById("expImgPrev").innerHTML=`&lt;img src="${pendingExpImg}"&gt;`;e.target.value="";});</p>
+<p class="p1">document.getElementById("expAdd").addEventListener("click",addExpense);</p>
+<p class="p2"><br></p>
+<p class="p1">async function addExpense(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const desc=document.getElementById("expDesc").value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const amt=parseFloat(document.getElementById("expAmt").value.replace(",","."));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!desc||!amt||amt&lt;=0)return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const id=rid();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(fbReady){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const entry={desc,amount:amt,by:MYID,byname:MYNAME,ts:Date.now(),img:!!pendingExpImg};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if(pendingExpImg)entry.imgData=pendingExpImg;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>await dbSet("exp/"+id,entry);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("expDesc").value="";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("expAmt").value="";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>pendingExpImg=null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("expImgPrev").innerHTML="";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>loadExpenses();</p>
+<p class="p1">}</p>
+<p class="p1">async function delExp(id){await dbDel("exp/"+id);loadExpenses();}</p>
+<p class="p2"><br></p>
+<p class="p1">async function loadExpenses(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const list=document.getElementById("expList");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!fbReady){list.innerHTML='&lt;div class="empty"&gt;Kassen virker når Firebase er sat op.&lt;/div&gt;';document.getElementById("payers").innerHTML="";return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const exps=await dbList("exp")||{};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const items=Object.keys(exps).map(id=&gt;({...exps[id],id}));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>items.sort((a,b)=&gt;b.ts-a.ts);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const total=items.reduce((s,x)=&gt;s+x.amount,0);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const perMand=total/HEAD;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("kTotal").textContent=kr(total);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("kPer").textContent=kr(perMand);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const byp={};items.forEach(x=&gt;{byp[x.by]=byp[x.by]||{name:x.byname,paid:0};byp[x.by].paid+=x.amount;});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const arr=Object.values(byp).sort((a,b)=&gt;b.paid-a.paid);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("payers").innerHTML=arr.length?arr.map(p=&gt;{const bal=p.paid-perMand;const cls=bal&gt;=0?"pos":"neg";const txt=bal&gt;=0?`+${kr(bal)} kr`:`${kr(bal)} kr`;return `&lt;div class="payer"&gt;&lt;div&gt;&lt;div class="pn"&gt;${esc(p.name)}&lt;/div&gt;&lt;div class="pp"&gt;lagt ud ${kr(p.paid)} kr&lt;/div&gt;&lt;/div&gt;&lt;div class="bal ${cls}"&gt;${txt}&lt;/div&gt;&lt;/div&gt;`;}).join(""):"";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!items.length){list.innerHTML='&lt;div class="empty"&gt;Ingen udgifter endnu.&lt;br&gt;Tilføj den første ovenfor 🧾&lt;/div&gt;';return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>list.innerHTML="";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>items.forEach(x=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const div=document.createElement("div");div.className="expitem";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const thumb=x.img?`&lt;img class="thumb" data-action="viewrcpt" data-id="${x.id}" src="${x.imgData||''}" alt="kvittering"&gt;`:`&lt;div class="thumb"&gt;🧾&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>div.innerHTML=`${thumb}&lt;div class="ed"&gt;&lt;div class="et"&gt;${esc(x.desc)}&lt;/div&gt;&lt;div class="eb"&gt;${esc(x.byname)} · ${ago(x.ts)}&lt;/div&gt;&lt;/div&gt;&lt;div class="ea"&gt;${kr(x.amount)} kr&lt;/div&gt;${x.by===MYID?`&lt;button class="delx" data-action="delexp" data-id="${x.id}"&gt;✕&lt;/button&gt;`:""}`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>list.appendChild(div);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- foto ---------- */</p>
+<p class="p1">document.getElementById("photoInput").addEventListener("change",async e=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const f=e.target.files[0];if(!f)return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const data=await compressImage(f,1280,0.6);const id=rid();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(fbReady)await dbSet("photo/"+id,{data,by:MYID,byname:MYNAME,ts:Date.now()});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>e.target.value="";loadPhotos();</p>
+<p class="p1">});</p>
+<p class="p2"><br></p>
+<p class="p1">async function loadPhotos(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const g=document.getElementById("gallery");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!fbReady){g.innerHTML='&lt;div class="empty" style="grid-column:1/-1"&gt;Billeder virker når Firebase er sat op.&lt;/div&gt;';return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const photos=await dbList("photo")||{};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const metas=Object.keys(photos).map(id=&gt;({...photos[id],id}));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>metas.sort((a,b)=&gt;b.ts-a.ts);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!metas.length){g.innerHTML='&lt;div class="empty" style="grid-column:1/-1"&gt;Ingen billeder endnu — tag det første 📸&lt;/div&gt;';return;}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>g.innerHTML=metas.map(m=&gt;`&lt;div class="gphoto" data-action="viewphoto" data-id="${m.id}"&gt;&lt;img src="${m.data}" loading="lazy"&gt;&lt;div class="gby"&gt;${esc(m.byname||"")}&lt;/div&gt;&lt;/div&gt;`).join("");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window._photoData=photos;</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- lightbox ---------- */</p>
+<p class="p1">const lb=document.getElementById("lightbox"),lbImg=document.getElementById("lbImg"),lbMeta=document.getElementById("lbMeta"),lbDel=document.getElementById("lbDel");</p>
+<p class="p1">let lbCurrent=null;</p>
+<p class="p1">document.getElementById("lbClose").addEventListener("click",()=&gt;lb.classList.remove("on"));</p>
+<p class="p1">lb.addEventListener("click",e=&gt;{if(e.target===lb)lb.classList.remove("on");});</p>
+<p class="p1">lbDel.addEventListener("click",async()=&gt;{if(lbCurrent){await dbDel("photo/"+lbCurrent);lb.classList.remove("on");loadPhotos();}});</p>
+<p class="p1">function openPhoto(id){const d=(window._photoData||{})[id];if(!d)return;lbCurrent=id;lbImg.src=d.data;lbMeta.innerHTML=`&lt;div class="c"&gt;${esc(d.byname||"")}&lt;/div&gt;&lt;div class="m"&gt;${new Date(d.ts).toLocaleString('da-DK')}&lt;/div&gt;`;lbDel.style.display=d.by===MYID?"block":"none";lb.classList.add("on");}</p>
+<p class="p1">function viewReceiptImage(id){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!fbReady)return;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>dbGet("exp/"+id).then(d=&gt;{if(!d||!d.imgData)return;lbCurrent=null;lbImg.src=d.imgData;lbMeta.innerHTML="&lt;div class='c'&gt;Kvittering&lt;/div&gt;";lbDel.style.display="none";lb.classList.add("on");});</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- poll ---------- */</p>
+<p class="p1">setInterval(()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(document.getElementById("v-map").classList.contains("active"))refreshCrew();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(document.getElementById("v-program").classList.contains("active")){loadSug("bar");loadSug("disco");}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>else if(document.getElementById("v-kasse").classList.contains("active"))loadExpenses();</p>
+<p class="p1">},15000);</p>
+<p class="p2"><br></p>
+<p class="p1">/* ---------- start ---------- */</p>
+<p class="p1">function startApp(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("whoami").textContent=MYNAME;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>loadSug("bar");loadSug("disco");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(!fbReady){</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Show setup warning</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll('.view').forEach(v=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(!v.querySelector('.setup-note')){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const n=document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>n.className='setup-note';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>n.innerHTML='⚠️ &lt;b&gt;Firebase ikke sat op endnu.&lt;/b&gt; Deling virker ikke. Se &lt;a href="#" id="infoLink"&gt;Info-fanen&lt;/a&gt; for opsætning.';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>v.prepend(n);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>n.querySelector('#infoLink')?.addEventListener('click',e=&gt;{e.preventDefault();document.querySelector('[data-view="info"]').click();});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">}</p>
+<p class="p1">boot();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
